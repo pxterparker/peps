@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PeptideOS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--bg1:#0d0d18;--bg2:#111122;--s1:#161628;--s2:#1c1c32;--s3:#22223a;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#eeeef8;--text2:#8888b0;--text3:#4a4a72;--reta:#4d96ff;--mt2:#ff7c4d;--cjc:#3dff9a;--klow:#ff4fa8;--semax:#a855ff;--selank:#3dffd4;--gold:#ffbe4d;--warn:#ff9f4d;--ok:#3dff9a;--r:16px;--r2:12px;--r3:8px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg);height:100dvh;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;}
+input,select{font-family:inherit;}
+::-webkit-scrollbar{display:none;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");mix-blend-mode:overlay;}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto;position:relative;overflow:hidden;}
+.header{position:sticky;top:0;z-index:200;padding:14px 20px 12px;background:linear-gradient(180deg,var(--bg) 60%,transparent);display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;letter-spacing:-0.5px;background:linear-gradient(120deg,var(--reta),var(--selank));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.streak{background:linear-gradient(135deg,#ff9f4d18,#ffbe4d18);border:1px solid #ffbe4d30;color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:5px 10px;border-radius:20px;}
+.hdr-date{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);text-align:right;line-height:1.5;}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 14px 20px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.nav{position:sticky;bottom:0;z-index:200;background:linear-gradient(0deg,var(--bg) 70%,transparent);padding:6px 8px 18px;display:flex;gap:2px;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;background:none;border:none;border-radius:12px;transition:background 0.2s;}
+.nav-btn .ni{font-size:18px;transition:transform 0.2s;}
+.nav-btn .nl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);font-weight:600;letter-spacing:0.5px;transition:color 0.2s;}
+.nav-btn.active{background:var(--s1);}
+.nav-btn.active .nl{color:var(--text2);}
+.nav-btn:active .ni{transform:scale(0.88);}
+.page{display:none;padding-top:4px;}
+.page.on{display:block;animation:pgIn 0.22s ease;}
+@keyframes pgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;padding:16px 0 8px;}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px;transition:border-color 0.2s;}
+.card:hover{border-color:var(--border2);}
+.prog-wrap{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px;}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.prog-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.prog-ct{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2);}
+.prog-track{height:5px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--reta),var(--selank));border-radius:3px;transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1);}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.stat{background:var(--s1);border:1px solid var(--border);border-radius:var(--r2);padding:12px;text-align:center;}
+.stat-v{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;line-height:1;background:linear-gradient(120deg,var(--reta),var(--selank));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;}
+.stat-l{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.5px;}
+.time-hdr{display:flex;align-items:center;gap:8px;padding:14px 0 8px;}
+.time-pip{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.time-txt{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:1px;}
+.c-item{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:8px;cursor:pointer;position:relative;overflow:hidden;transition:border-color 0.15s,background 0.15s;-webkit-tap-highlight-color:transparent;}
+.c-item.done{background:var(--bg2);}
+.c-item:active{transform:scale(0.98);}
+.c-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.c-info{flex:1;min-width:0;}
+.c-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+.c-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.c-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;}
+.c-dose{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 8px;border-radius:5px;border:1px solid;font-weight:500;}
+.c-check{width:28px;height:28px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:13px;background:transparent;transition:all 0.2s;flex-shrink:0;}
+.alert{border-radius:10px;padding:11px 14px;font-size:12px;line-height:1.65;margin:8px 0;border:1px solid;}
+.alert strong{font-weight:600;}
+.a-warn{background:#ff9f4d0d;border-color:#ff9f4d30;color:#ffbe7a;}
+.a-info{background:#4d96ff0d;border-color:#4d96ff30;color:#7fb3ff;}
+.a-ok{background:#3dff9a0d;border-color:#3dff9a30;color:#3dff9a;}
+.a-bad{background:#ff4d4d0d;border-color:#ff4d4d30;color:#ff8080;}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;}
+.metric{background:var(--bg);border:1px solid var(--border);border-radius:var(--r3);padding:10px 12px;}
+.m-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;}
+.m-val{font-size:13px;font-weight:600;color:var(--text);}
+.t-wrap{overflow-x:auto;margin:10px 0;}
+table.dt{width:100%;border-collapse:collapse;font-size:11px;min-width:280px;}
+table.dt th{background:var(--bg);color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;padding:8px 10px;text-align:left;}
+table.dt td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text2);font-family:'JetBrains Mono',monospace;vertical-align:top;line-height:1.55;}
+table.dt tr:last-child td{border-bottom:none;}
+table.dt td:first-child{color:var(--text);font-weight:500;}
+.step-r{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;}
+.step-n{width:22px;height:22px;border-radius:6px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;font-family:'Syne',sans-serif;color:var(--text2);}
+.step-c{flex:1;font-size:12px;color:var(--text2);line-height:1.65;}
+.step-c strong{color:var(--text);font-weight:600;}
+.drow{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
+.drow:last-child{border-bottom:none;}
+.dk{font-size:12px;color:var(--text2);flex-shrink:0;margin-right:12px;}
+.dv{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);text-align:right;}
+.phase-card{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:13px;margin-bottom:8px;}
+.phase-num{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;flex-shrink:0;color:var(--bg);}
+.ph-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:2px;}
+.ph-wks{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);margin-bottom:5px;}
+.ph-desc{font-size:12px;color:var(--text2);line-height:1.6;}
+.tab-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.tb{padding:6px 13px;border-radius:8px;border:1px solid var(--border2);background:var(--s1);color:var(--text3);font-size:11px;font-family:'JetBrains Mono',monospace;font-weight:500;transition:all 0.2s;}
+.tb.on{background:linear-gradient(135deg,#4d96ff22,#3dffd422);border-color:#4d96ff55;color:var(--text);}
+.ref-p{display:none;}
+.ref-p.on{display:block;animation:pgIn 0.2s ease;}
+.inv-item{background:var(--s1);border:1px solid var(--border);border-radius:var(--r2);padding:13px 14px;margin-bottom:8px;}
+.inv-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.inv-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;}
+.inv-pct{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;}
+.inv-track{height:4px;background:var(--bg);border-radius:3px;overflow:hidden;margin-bottom:8px;}
+.inv-fill{height:100%;border-radius:3px;transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1);}
+.inv-foot{display:flex;justify-content:space-between;}
+.inv-foot span{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);z-index:500;opacity:0;pointer-events:none;transition:opacity 0.3s;display:flex;align-items:flex-end;}
+.overlay.open{opacity:1;pointer-events:all;}
+.sheet{background:var(--s2);border:1px solid var(--border2);border-radius:24px 24px 0 0;padding:20px 18px 36px;width:100%;max-width:430px;margin:0 auto;transform:translateY(100%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);max-height:88vh;overflow-y:auto;}
+.overlay.open .sheet{transform:translateY(0);}
+.sheet-handle{width:36px;height:4px;background:var(--s3);border-radius:2px;margin:0 auto 18px;}
+.sheet-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;margin-bottom:3px;}
+.sheet-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);margin-bottom:18px;}
+.btn{width:100%;padding:13px;border-radius:12px;border:none;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;transition:all 0.18s;letter-spacing:0.3px;}
+.btn-p{background:linear-gradient(135deg,var(--reta),var(--selank));color:var(--bg);}
+.btn-p:hover{opacity:0.88;transform:translateY(-1px);}
+.btn-g{background:var(--border);color:var(--text2);margin-top:8px;}
+.in-group{margin-bottom:13px;}
+.in-label{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.5px;margin-bottom:6px;}
+.in-field{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:11px 13px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+.in-field:focus{border-color:#4d96ff55;}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.tg-label{font-size:13px;color:var(--text2);}
+.tg{width:44px;height:24px;background:var(--bg);border:1px solid var(--border2);border-radius:12px;position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;}
+.tg.on{background:linear-gradient(135deg,var(--reta),var(--selank));border-color:transparent;}
+.tg::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.3);}
+.tg.on::after{transform:translateX(20px);}
+.log-e{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.log-e:last-child{border-bottom:none;}
+.log-dot-col{display:flex;flex-direction:column;align-items:center;padding-top:3px;}
+.log-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.log-line{width:1px;flex:1;background:var(--border);margin-top:4px;}
+.log-body{flex:1;}
+.log-name{font-size:13px;font-weight:500;margin-bottom:2px;}
+.log-det{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);line-height:1.6;}
+.week-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px;}
+.wday{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.wday-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--text3);}
+.wday-num{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;background:var(--s1);border:1px solid var(--border);color:var(--text2);position:relative;transition:all 0.15s;}
+.wday-num.today{background:linear-gradient(135deg,#4d96ff22,#3dffd422);border-color:#4d96ff55;color:var(--text);font-weight:700;}
+.wday-num.has-log::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--ok);}
+.today-pill{display:inline-block;background:linear-gradient(135deg,#4d96ff18,#3dffd418);border:1px solid #4d96ff35;color:#7fb3ff;border-radius:20px;padding:5px 14px;font-size:11px;font-family:'JetBrains Mono',monospace;margin-bottom:12px;}
+.stepper{display:flex;align-items:center;gap:10px;}
+.step-arrow{width:30px;height:30px;border-radius:8px;border:1px solid var(--border2);background:var(--bg);color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;transition:background 0.15s;}
+.step-arrow:hover{background:var(--s1);}
+.step-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;min-width:28px;text-align:center;}
+.trk-daystrip{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;}
+.trk-daybtn{flex-shrink:0;padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:var(--s1);font-size:11px;color:var(--text3);text-align:center;min-width:50px;transition:all 0.15s;line-height:1.3;}
+.trk-daybtn .dn{font-weight:600;color:var(--text2);font-size:12px;}
+.trk-daybtn .dd{font-size:10px;font-family:'JetBrains Mono',monospace;}
+.trk-daybtn.active-d{background:var(--s2);border-color:var(--border2);}
+.trk-daybtn.active-d .dn{color:var(--text);}
+.trk-daybtn.today-d{border-color:#4d96ff44;}
+.trk-daybtn.today-d .dn{color:var(--reta);}
+.trk-banner{border-radius:var(--r2);padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;line-height:1.5;}
+.trk-pill{border-radius:20px;font-size:10px;font-weight:700;padding:3px 10px;flex-shrink:0;white-space:nowrap;font-family:'JetBrains Mono',monospace;}
+.trk-rotate{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:10px 13px;font-size:11px;color:var(--text2);line-height:1.7;margin-bottom:12px;font-family:'JetBrains Mono',monospace;}
+.trk-rotate strong{color:var(--text);}
+.trk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;}
+.trk-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r2);padding:12px;cursor:pointer;position:relative;overflow:hidden;transition:all 0.15s;-webkit-tap-highlight-color:transparent;}
+.trk-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--border2);transition:background 0.2s;}
+.trk-card:active{transform:scale(0.97);}
+.trk-card.done{background:var(--bg2);border-color:var(--border2);}
+.trk-card.done::before{background:var(--ok);}
+.trk-card.skip{opacity:0.45;cursor:default;}
+.trk-card.nasal{background:#3dffd408;border-color:#3dffd425;cursor:default;}
+.trk-card.nasal::before{background:var(--selank);}
+.trk-ctop{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px;}
+.trk-cname{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;line-height:1.3;flex:1;padding-right:6px;}
+.trk-card.done .trk-cname{text-decoration:line-through;color:var(--text3);}
+.trk-chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;background:none;transition:all 0.2s;flex-shrink:0;}
+.trk-card.done .trk-chk{background:var(--ok);border-color:var(--ok);color:var(--bg);}
+.trk-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;padding:3px 8px;border-radius:5px;border:1px solid;margin-bottom:6px;}
+.trk-det{font-size:10px;color:var(--text3);line-height:1.5;margin-bottom:6px;}
+.trk-timetag{font-family:'JetBrains Mono',monospace;font-size:9px;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px 7px;color:var(--text3);display:inline-block;}
+.body-map-wrap{display:flex;gap:10px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:4px 0;}
+.body-fig{text-align:center;}
+.body-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);margin-top:5px;letter-spacing:0.5px;text-transform:uppercase;}
+.map-legend{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:12px;}
+.map-leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);}
+.map-leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.empty{text-align:center;padding:28px 16px;color:var(--text3);}
+.empty-icon{font-size:30px;margin-bottom:8px;}
+.empty-txt{font-family:'JetBrains Mono',monospace;font-size:12px;}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+  <div class="logo">PeptideOS</div>
+  <div class="header-right">
+    <div class="streak" id="streak-el">🔥 0 days</div>
+    <div class="hdr-date" id="hdr-date"></div>
+  </div>
+</header>
+<main id="main-scroll">
+<!-- TODAY PAGE -->
+<div class="page on" id="pg-today">
+  <div class="today-pill" id="today-pill"></div>
+  <div class="prog-wrap">
+    <div class="prog-row"><span class="prog-title">Today's Protocol</span><span class="prog-ct" id="prog-ct">0 / 0</span></div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-v" id="st-done">0</div><div class="stat-l">DONE</div></div>
+    <div class="stat"><div class="stat-v" id="st-left">0</div><div class="stat-l">LEFT</div></div>
+    <div class="stat"><div class="stat-v" id="st-wk">1</div><div class="stat-l">WK</div></div>
+  </div>
+  <div class="time-hdr"><div class="time-pip" style="background:var(--gold)"></div><span class="time-txt">Morning</span></div>
+  <div id="b-morning"></div>
+  <div class="time-hdr"><div class="time-pip" style="background:var(--mt2)"></div><span class="time-txt">Evening</span></div>
+  <div id="b-evening"></div>
+  <div class="time-hdr"><div class="time-pip" style="background:var(--reta)"></div><span class="time-txt">Pre-Bed</span></div>
+  <div id="b-prebed"></div>
+  <div class="time-hdr" id="b-weekly-hdr" style="display:none"><div class="time-pip" style="background:var(--klow)"></div><span class="time-txt">Weekly</span></div>
+  <div id="b-weekly"></div>
+  <div class="sec-label">Recent</div>
+  <div class="card" id="recent-log"></div>
+</div>
+
+<!-- TRACKER PAGE -->
+<div class="page" id="pg-tracker">
+  <div class="sec-label">Smart Daily Tracker</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;" id="trk-date-disp">—</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);margin-top:2px;" id="trk-date-sub">—</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <input type="date" id="trk-picker" onchange="onTrkDatePick(this.value)" style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;color:var(--text);font-size:11px;font-family:'JetBrains Mono',monospace;outline:none;cursor:pointer;">
+      <button onclick="jumpTrkToday()" style="background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;color:var(--text2);font-size:11px;font-family:'JetBrains Mono',monospace;">Today</button>
+    </div>
+  </div>
+  <div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px;">
+    <div style="flex:1;"><div class="prog-track"><div class="prog-fill" id="trk-prog-fill" style="width:0%"></div></div></div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;" id="trk-prog-ct">0/0</div>
+    <button onclick="resetTrkDay()" style="background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:5px 10px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);">↺ Reset</button>
+  </div>
+  <div class="trk-daystrip" id="trk-daystrip"></div>
+  <div class="trk-banner" id="trk-banner"></div>
+  <div class="trk-rotate" id="trk-rotate"></div>
+  <div class="card" style="margin-bottom:12px;">
+    <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:12px;">Today's Injection Zones</div>
+    <div class="body-map-wrap">
+      <div class="body-fig">
+        <svg id="svg-abd" width="140" height="210" viewBox="0 0 170 250" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="85" cy="35" rx="27" ry="32" fill="#1c1c32" stroke="#ffffff12" stroke-width="1.5"/>
+          <path d="M55 63 Q43 70 40 105 L38 195 Q38 205 48 205 L122 205 Q132 205 132 195 L130 105 Q127 70 115 63Z" fill="#1c1c32" stroke="#ffffff12" stroke-width="1.5"/>
+          <path d="M55 67 Q36 75 30 125 Q28 142 34 149 Q40 142 44 125 L51 86Z" fill="#1c1c32" stroke="#ffffff10" stroke-width="1"/>
+          <path d="M115 67 Q134 75 140 125 Q142 142 136 149 Q130 142 126 125 L119 86Z" fill="#1c1c32" stroke="#ffffff10" stroke-width="1"/>
+          <circle cx="85" cy="143" r="3" fill="#ffffff20"/>
+          <ellipse id="z-mt2-r" cx="68" cy="123" rx="13" ry="10" fill="#ff7c4d25" stroke="#ff7c4d" stroke-width="1.5" opacity="0.8"/>
+          <ellipse id="z-mt2-l" cx="102" cy="123" rx="13" ry="10" fill="#ff7c4d25" stroke="#ff7c4d" stroke-width="1.5" opacity="0.8"/>
+          <ellipse id="z-reta-r" cx="69" cy="143" rx="11" ry="8" fill="#4d96ff25" stroke="#4d96ff" stroke-width="1.5" opacity="0.8"/>
+          <ellipse id="z-reta-l" cx="101" cy="143" rx="11" ry="8" fill="#4d96ff25" stroke="#4d96ff" stroke-width="1.5" opacity="0.8"/>
+          <ellipse id="z-cp10-r" cx="70" cy="163" rx="11" ry="8" fill="#3dff9a25" stroke="#3dff9a" stroke-width="1.5" opacity="0.8"/>
+          <ellipse id="z-cp10-l" cx="100" cy="163" rx="11" ry="8" fill="#3dff9a25" stroke="#3dff9a" stroke-width="1.5" opacity="0.8"/>
+          <text x="50" y="121" font-size="7" fill="#ff7c4d" font-family="monospace" font-weight="600">MT2</text>
+          <text x="48" y="141" font-size="7" fill="#4d96ff" font-family="monospace" font-weight="600">RETA</text>
+          <text x="48" y="162" font-size="7" fill="#3dff9a" font-family="monospace" font-weight="600">CJC</text>
+          <circle id="d-mt2" cx="68" cy="123" r="5" fill="#ff7c4d" opacity="0" style="transition:opacity .3s"/>
+          <circle id="d-cp10" cx="70" cy="163" r="5" fill="#3dff9a" opacity="0" style="transition:opacity .3s"/>
+          <circle id="d-reta" cx="69" cy="143" r="5" fill="#4d96ff" opacity="0" style="transition:opacity .3s"/>
+          <text id="lbl-abd" x="85" y="108" font-size="8" fill="#ff7c4d" font-family="monospace" font-weight="700" text-anchor="middle" opacity="0">TODAY</text>
+        </svg>
+        <div class="body-lbl">Abdomen</div>
+      </div>
+      <div class="body-fig">
+        <svg width="120" height="210" viewBox="0 0 150 250" xmlns="http://www.w3.org/2000/svg">
+          <path d="M28 8 Q20 28 18 88 Q16 148 20 196 Q24 234 32 239 Q40 242 44 239 Q50 234 52 196 Q54 148 52 88 Q50 28 44 8Z" fill="#1c1c32" stroke="#ffffff12" stroke-width="1.5"/>
+          <path d="M106 8 Q98 28 96 88 Q94 148 98 196 Q102 234 110 239 Q118 242 122 239 Q128 234 130 196 Q132 148 130 88 Q128 28 122 8Z" fill="#1c1c32" stroke="#ffffff12" stroke-width="1.5"/>
+          <ellipse id="z-klow-l" cx="36" cy="78" rx="13" ry="17" fill="#ff4fa825" stroke="#ff4fa8" stroke-width="1.5" opacity="0.85"/>
+          <ellipse id="z-klow-r" cx="114" cy="78" rx="13" ry="17" fill="#ff4fa825" stroke="#ff4fa8" stroke-width="1.5" opacity="0.85"/>
+          <text x="26" y="74" font-size="7" fill="#ff4fa8" font-family="monospace" font-weight="600">KLOW</text>
+          <text x="100" y="74" font-size="7" fill="#ff4fa8" font-family="monospace" font-weight="600">KLOW</text>
+          <text x="22" y="84" font-size="6" fill="#ff4fa8aa" font-family="monospace">(L)</text>
+          <text x="103" y="84" font-size="6" fill="#ff4fa8aa" font-family="monospace">(R)</text>
+          <circle id="d-klow-l" cx="36" cy="78" r="5" fill="#ff4fa8" opacity="0" style="transition:opacity .3s"/>
+          <circle id="d-klow-r" cx="114" cy="78" r="5" fill="#ff4fa8" opacity="0" style="transition:opacity .3s"/>
+          <text id="lbl-klow" x="75" y="48" font-size="8" fill="#ff4fa8" font-family="monospace" font-weight="700" text-anchor="middle" opacity="0">TODAY</text>
+        </svg>
+        <div class="body-lbl">Thighs</div>
+      </div>
+      <div class="body-fig">
+        <svg width="90" height="150" viewBox="0 0 110 170" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="55" cy="60" rx="42" ry="50" fill="#1c1c32" stroke="#ffffff12" stroke-width="1.5"/>
+          <ellipse cx="38" cy="50" rx="6" ry="4.5" fill="#22223a" stroke="#ffffff20" stroke-width="1"/>
+          <circle cx="38" cy="50" r="2.5" fill="#3dffd460"/>
+          <ellipse cx="72" cy="50" rx="6" ry="4.5" fill="#22223a" stroke="#ffffff20" stroke-width="1"/>
+          <circle cx="72" cy="50" r="2.5" fill="#3dffd460"/>
+          <path d="M50 60 Q48 74 44 82 Q50 86 55 84 Q60 86 66 82 Q62 74 60 60Z" fill="#16162a" stroke="#ffffff12" stroke-width="1"/>
+          <ellipse cx="47" cy="83" rx="5.5" ry="3.5" fill="#3dffd420" stroke="#3dffd4" stroke-width="1.5"/>
+          <ellipse cx="63" cy="83" rx="5.5" ry="3.5" fill="#3dffd420" stroke="#3dffd4" stroke-width="1.5"/>
+          <defs><marker id="na" markerWidth="5" markerHeight="5" refX="3" refY="3" orient="auto"><path d="M0,0 L0,5 L5,2.5z" fill="#3dffd4"/></marker></defs>
+          <path d="M32 70 Q24 65 21 55" stroke="#3dffd4" stroke-width="1.5" fill="none" stroke-dasharray="3,2" marker-end="url(#na)"/>
+          <path d="M78 70 Q86 65 89 55" stroke="#3dffd4" stroke-width="1.5" fill="none" stroke-dasharray="3,2" marker-end="url(#na)"/>
+          <text x="55" y="105" font-size="8" fill="#3dffd4" font-family="monospace" font-weight="600" text-anchor="middle">Semax+Selank</text>
+          <text x="55" y="116" font-size="7" fill="#3dffd480" font-family="monospace" text-anchor="middle">nasal only</text>
+        </svg>
+        <div class="body-lbl">Intranasal</div>
+      </div>
+    </div>
+    <div class="map-legend">
+      <div class="map-leg-item"><div class="map-leg-dot" style="background:var(--mt2)"></div>MT2 — upper-outer abd.</div>
+      <div class="map-leg-item"><div class="map-leg-dot" style="background:var(--reta)"></div>Reta — mid-abd.</div>
+      <div class="map-leg-item"><div class="map-leg-dot" style="background:var(--cjc)"></div>CJC — lower abd.</div>
+      <div class="map-leg-item"><div class="map-leg-dot" style="background:var(--klow)"></div>KLOW — thighs</div>
+      <div class="map-leg-item"><div class="map-leg-dot" style="background:var(--selank)"></div>Semax/Selank — nasal</div>
+    </div>
+  </div>
+  <div id="trk-cards-root"></div>
+  <div class="alert a-warn" style="margin-top:4px;"><strong>Rotation rule:</strong> Odd date → RIGHT side. Even → LEFT side. Reta alternates by week number (odd week = Right). Ensures 2+ days between same-spot injections automatically.</div>
+</div>
+
+<!-- PROTOCOL PAGE -->
+<div class="page" id="pg-protocol">
+  <div class="sec-label">Rollout Phases</div>
+  <div class="phase-card"><div class="phase-num" style="background:linear-gradient(135deg,var(--reta),var(--selank))">1</div><div><div class="ph-title">Retatrutide Only</div><div class="ph-wks">Weeks 1–2 · Start here</div><div class="ph-desc">0.5mg baseline. Master GI tolerance before adding anything. Learn your nausea pattern.</div></div></div>
+  <div class="phase-card"><div class="phase-num" style="background:linear-gradient(135deg,var(--mt2),var(--gold))">2</div><div><div class="ph-title">Add Melanotan 2</div><div class="ph-wks">Weeks 3–4 · Microdose start</div><div class="ph-desc">0.25mg microdose. Reta + MT2 suppress appetite via different pathways — powerful synergy for fat loss.</div></div></div>
+  <div class="phase-card"><div class="phase-num" style="background:linear-gradient(135deg,var(--cjc),var(--selank))">3</div><div><div class="ph-title">Add CJC-1295 + Ipamorelin</div><div class="ph-wks">Weeks 5–6 · GH secretagogue</div><div class="ph-desc">Pre-bed, fasted 2h+. Amplifies nocturnal GH pulse. Better sleep quality usually within the first week.</div></div></div>
+  <div class="phase-card"><div class="phase-num" style="background:linear-gradient(135deg,var(--klow),var(--semax))">4</div><div><div class="ph-title">Add KLOW Healing Stack</div><div class="ph-wks">Weeks 7–8 · Morning subQ</div><div class="ph-desc">BPC-157 protects gut during Reta GI stress. TB-500 + CJC = powerful combo for shoulder recovery.</div></div></div>
+  <div class="phase-card"><div class="phase-num" style="background:linear-gradient(135deg,var(--semax),var(--selank))">5</div><div><div class="ph-title">Add Semax + Selank</div><div class="ph-wks">Weeks 9–10 · Intranasal only</div><div class="ph-desc">Semax AM for focus + BDNF. Selank for calm clarity. Both nasal spray — no injection ever.</div></div></div>
+
+  <div class="sec-label">Compound Reference</div>
+  <div class="tab-row">
+    <button class="tb on" data-ref="r-reta" onclick="switchRef(this)">Retatrutide</button>
+    <button class="tb" data-ref="r-mt2" onclick="switchRef(this)">MT2</button>
+    <button class="tb" data-ref="r-cjc" onclick="switchRef(this)">CJC+IPA</button>
+    <button class="tb" data-ref="r-klow" onclick="switchRef(this)">KLOW</button>
+    <button class="tb" data-ref="r-semax" onclick="switchRef(this)">Semax</button>
+    <button class="tb" data-ref="r-selank" onclick="switchRef(this)">Selank</button>
+  </div>
+
+  <div id="r-reta" class="ref-p on"><div class="card">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;"><div style="width:44px;height:44px;border-radius:10px;background:#4d96ff18;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">💉</div><div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--reta)">Retatrutide</div><div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;">GLP-1 / GIP / Glucagon triple agonist</div></div></div>
+    <div class="metrics"><div class="metric"><div class="m-label">Route</div><div class="m-val">SubQ</div></div><div class="metric"><div class="m-label">Frequency</div><div class="m-val">1× weekly</div></div><div class="metric"><div class="m-label">Reconstitute</div><div class="m-val">20mg + 2ml BW</div></div><div class="metric"><div class="m-label">Concentration</div><div class="m-val">10 mg/ml</div></div></div>
+    <div class="t-wrap"><table class="dt"><tr><th>Week</th><th>Dose</th><th>Volume</th><th>Notes</th></tr><tr><td>1–2</td><td>0.5mg</td><td>0.05ml</td><td>Tolerance baseline. Mild nausea expected.</td></tr><tr><td>3–4</td><td>1mg</td><td>0.1ml</td><td>First real appetite suppression.</td></tr><tr><td>5–6</td><td>2mg</td><td>0.2ml</td><td>Stay here if nausea is significant.</td></tr><tr><td>7–8</td><td>3mg</td><td>0.3ml</td><td>Significant fat loss phase.</td></tr><tr><td>9–10</td><td>4mg</td><td>0.4ml</td><td>Strong suppression — prioritize protein.</td></tr><tr><td>11–12</td><td>6mg</td><td>0.6ml</td><td>Max dose — only if tolerating well.</td></tr></table></div>
+    <div class="alert a-warn">⚠️ <strong>Never escalate if nausea not resolved.</strong> Inject Sunday evening so peak nausea falls overnight. Do NOT massage site — disrupts depot absorption.</div>
+    <div class="alert a-ok">✅ <strong>SE management:</strong> Nausea → ginger tea + small meals. Constipation → magnesium glycinate. Muscle loss → 1g protein/lb minimum. GERD → no lying down 2h after eating.</div>
+    <div class="alert a-info">ℹ️ <strong>Synergy:</strong> Reta + MT2 suppress appetite via different mechanisms. BPC-157 in KLOW supports gut health during initial GI adaptation.</div>
+  </div></div>
+
+  <div id="r-mt2" class="ref-p"><div class="card">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;"><div style="width:44px;height:44px;border-radius:10px;background:#ff7c4d18;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">☀️</div><div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--mt2)">Melanotan 2</div><div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;">Melanocortin agonist · MC1R/3R/4R/5R</div></div></div>
+    <div class="metrics"><div class="metric"><div class="m-label">Route</div><div class="m-val">SubQ</div></div><div class="metric"><div class="m-label">Frequency</div><div class="m-val">Daily → 3×/wk</div></div><div class="metric"><div class="m-label">Reconstitute</div><div class="m-val">10mg + 2ml BW</div></div><div class="metric"><div class="m-label">Concentration</div><div class="m-val">5 mg/ml</div></div></div>
+    <div class="t-wrap"><table class="dt"><tr><th>Day</th><th>Dose</th><th>Volume</th><th>Notes</th></tr><tr><td>1–3</td><td>0.25mg</td><td>0.05ml</td><td>Microdose. Assess flushing + nausea.</td></tr><tr><td>4–7</td><td>0.5mg</td><td>0.1ml</td><td>Increase if tolerating well.</td></tr><tr><td>8–14</td><td>0.75–1mg</td><td>0.15–0.2ml</td><td>Good tanning response here.</td></tr></table></div>
+    <div class="alert a-warn">⚠️ Watch: flushing (normal), nausea (take before bed), spontaneous erections (reduce dose if problematic). Do NOT use with melanoma history. Monitor moles.</div>
+    <div class="alert a-info">ℹ️ <strong>Maintenance:</strong> 0.5mg every 2–3 days once tan achieved. 20–30 min UV daily during loading. <strong>Libido:</strong> 0.5–1mg taken 1–2h before activity.</div>
+  </div></div>
+
+  <div id="r-cjc" class="ref-p"><div class="card">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;"><div style="width:44px;height:44px;border-radius:10px;background:#3dff9a18;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">💤</div><div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--cjc)">CJC-1295 + Ipamorelin</div><div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;">GHRH analogue + Ghrelin mimetic (5mg+5mg/vial)</div></div></div>
+    <div class="metrics"><div class="metric"><div class="m-label">Route</div><div class="m-val">SubQ</div></div><div class="metric"><div class="m-label">Best time</div><div class="m-val">Pre-bed</div></div><div class="metric"><div class="m-label">Fasting req.</div><div class="m-val">2h before</div></div><div class="metric"><div class="m-label">Per injection</div><div class="m-val">0.1ml</div></div></div>
+    <div class="alert a-warn">⚠️ <strong>CRITICAL:</strong> Food (esp. carbs/fat) blunts GH pulse. Fasted 2h+ before. No food 30–45 min after. Run reconstituted BW → 2.5mg CJC + 2.5mg IPA per ml.</div>
+    <div class="t-wrap"><table class="dt"><tr><th>Timing</th><th>Dose</th><th>Volume</th><th>Rationale</th></tr><tr><td>Pre-bed (fasted)</td><td>250mcg CJC + 250mcg IPA</td><td>0.1ml</td><td>Amplifies nocturnal GH pulse. Best for recovery + recomp.</td></tr><tr><td>Pre-workout (opt.)</td><td>250mcg CJC + 250mcg IPA</td><td>0.1ml</td><td>Only if doing 2×/day. Fasted before training.</td></tr></table></div>
+    <div class="alert a-ok">✅ Expect better sleep quality in week 1. Tingling after injection = normal GH pulse. Cycle: 5 on/2 off OR 12 weeks on/4 off to prevent receptor desensitization.</div>
+  </div></div>
+
+  <div id="r-klow" class="ref-p"><div class="card">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;"><div style="width:44px;height:44px;border-radius:10px;background:#ff4fa818;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🩹</div><div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--klow)">KLOW Stack</div><div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;">GHK-Cu 50mg + KPV 10mg + BPC-157 10mg + TB-500 10mg</div></div></div>
+    <div class="t-wrap"><table class="dt"><tr><th>Component</th><th>Per vial</th><th>Primary benefit</th><th>Research dose</th></tr><tr><td>GHK-Cu</td><td>50mg</td><td>Skin remodeling, wound healing, collagen</td><td>1–3mg/day</td></tr><tr><td>KPV</td><td>10mg</td><td>Gut anti-inflammation, immune modulation</td><td>0.3–1mg/day</td></tr><tr><td>BPC-157</td><td>10mg</td><td>Gut lining repair, tendon/ligament healing</td><td>250–500mcg/day</td></tr><tr><td>TB-500</td><td>10mg</td><td>Systemic tissue repair, actin regulation</td><td>2–5mg 2×/wk loading</td></tr></table></div>
+    <div class="alert a-info">ℹ️ Reconstitute 2ml BW. Dose 0.1ml/injection. Loading: daily × 4 weeks. Maintenance: 5 on/2 off.</div>
+    <div class="alert a-ok">✅ BPC-157 protects gut during Reta GI adaptation. TB-500 + CJC/IPA = powerful shoulder injury recovery stack.</div>
+  </div></div>
+
+  <div id="r-semax" class="ref-p"><div class="card">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;"><div style="width:44px;height:44px;border-radius:10px;background:#a855ff18;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🧠</div><div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--semax)">Semax</div><div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;">ACTH(4-7) analogue · BDNF upregulator · Nootropic</div></div></div>
+    <div class="metrics"><div class="metric"><div class="m-label">Route</div><div class="m-val">Intranasal</div></div><div class="metric"><div class="m-label">Onset</div><div class="m-val">15–30 min</div></div><div class="metric"><div class="m-label">Best time</div><div class="m-val">Morning only</div></div><div class="metric"><div class="m-label">Conc.</div><div class="m-val">1 mg/ml</div></div></div>
+    <div class="t-wrap"><table class="dt"><tr><th>Week</th><th>Dose/day</th><th>Sprays/nostril</th></tr><tr><td>1–2</td><td>200mcg</td><td>1 each</td></tr><tr><td>3–4</td><td>400mcg</td><td>2 each</td></tr><tr><td>5+</td><td>600–900mcg</td><td>3–4 each</td></tr></table></div>
+    <div class="alert a-warn">⚠️ Stimulating — <strong>MORNING ONLY.</strong> Afternoon/evening use will disrupt sleep.</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin:12px 0 8px;">Nasal Technique</div>
+    <div class="step-r"><div class="step-n">1</div><div class="step-c"><strong>Blow gently</strong> 5 min before dosing to clear mucus.</div></div>
+    <div class="step-r"><div class="step-n">2</div><div class="step-c"><strong>Head forward, chin toward chest</strong> — prevents drainage into throat.</div></div>
+    <div class="step-r"><div class="step-n">3</div><div class="step-c"><strong>Insert tip 5–10mm</strong> into nostril. Angle toward outer wall (toward ear), NOT the septum.</div></div>
+    <div class="step-r"><div class="step-n">4</div><div class="step-c"><strong>Spray + gentle sniff simultaneously</strong> — draws mist to olfactory epithelium.</div></div>
+    <div class="step-r"><div class="step-n">5</div><div class="step-c"><strong>Head forward 30–60s.</strong> Do not blow nose for 10+ min after.</div></div>
+  </div></div>
+
+  <div id="r-selank" class="ref-p"><div class="card">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;"><div style="width:44px;height:44px;border-radius:10px;background:#3dffd418;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🌊</div><div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--selank)">Selank</div><div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;">Tuftsin analogue · Anxiolytic · No dependence</div></div></div>
+    <div class="metrics"><div class="metric"><div class="m-label">Route</div><div class="m-val">Intranasal</div></div><div class="metric"><div class="m-label">Onset</div><div class="m-val">10–20 min</div></div><div class="metric"><div class="m-label">Use</div><div class="m-val">Daily or PRN</div></div><div class="metric"><div class="m-label">Dependence</div><div class="m-val">None</div></div></div>
+    <div class="t-wrap"><table class="dt"><tr><th>Week</th><th>Dose/session</th><th>Sprays/nostril</th></tr><tr><td>1–2</td><td>250mcg</td><td>1–2 each</td></tr><tr><td>3–4</td><td>500–750mcg</td><td>2–3 each</td></tr><tr><td>5+</td><td>750mcg–1mg</td><td>3–4 each</td></tr></table></div>
+    <div class="alert a-ok">✅ <strong>Semax + Selank:</strong> activating + calming = calm focused alertness without anxiety or sedation. Take Semax first, wait 2–3 min, then Selank.</div>
+    <div class="alert a-info">ℹ️ No sedation. No withdrawal. Safe for afternoon use — won't disrupt sleep like Semax.</div>
+  </div></div>
+</div>
+
+<!-- SITES PAGE -->
+<div class="page" id="pg-sites">
+  <div class="sec-label">Injection Site Map</div>
+  <div class="card">
+    <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;">SubQ Zone Assignment</div>
+    <div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:14px;">Each compound has a dedicated abdominal sub-zone — they never overlap</div>
+    <svg viewBox="0 0 280 370" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:280px;margin:0 auto;display:block;">
+      <ellipse cx="140" cy="42" rx="38" ry="38" fill="#1c1c32" stroke="#ffffff12" stroke-width="1.5"/>
+      <rect x="128" y="78" width="24" height="20" rx="4" fill="#1c1c32" stroke="#ffffff10" stroke-width="1"/>
+      <rect x="88" y="96" width="104" height="130" rx="18" fill="#1c1c32" stroke="#ffffff12" stroke-width="1.5"/>
+      <rect x="54" y="102" width="36" height="88" rx="14" fill="#1c1c32" stroke="#ffffff10" stroke-width="1"/>
+      <rect x="190" y="102" width="36" height="88" rx="14" fill="#1c1c32" stroke="#ffffff10" stroke-width="1"/>
+      <rect x="94" y="222" width="40" height="128" rx="14" fill="#1c1c32" stroke="#ffffff12" stroke-width="1.5"/>
+      <rect x="146" y="222" width="40" height="128" rx="14" fill="#1c1c32" stroke="#ffffff12" stroke-width="1.5"/>
+      <ellipse cx="107" cy="115" rx="15" ry="11" fill="#ff7c4d25" stroke="#ff7c4d" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <ellipse cx="173" cy="115" rx="15" ry="11" fill="#ff7c4d25" stroke="#ff7c4d" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="107" y="119" text-anchor="middle" fill="#ff7c4d" font-size="8" font-family="monospace" font-weight="bold">MT2</text>
+      <text x="173" y="119" text-anchor="middle" fill="#ff7c4d" font-size="8" font-family="monospace" font-weight="bold">MT2</text>
+      <ellipse cx="111" cy="148" rx="14" ry="10" fill="#4d96ff25" stroke="#4d96ff" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <ellipse cx="169" cy="148" rx="14" ry="10" fill="#4d96ff25" stroke="#4d96ff" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="111" y="152" text-anchor="middle" fill="#4d96ff" font-size="7" font-family="monospace" font-weight="bold">RETA</text>
+      <text x="169" y="152" text-anchor="middle" fill="#4d96ff" font-size="7" font-family="monospace" font-weight="bold">RETA</text>
+      <ellipse cx="111" cy="180" rx="14" ry="10" fill="#3dff9a25" stroke="#3dff9a" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <ellipse cx="169" cy="180" rx="14" ry="10" fill="#3dff9a25" stroke="#3dff9a" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="111" y="184" text-anchor="middle" fill="#3dff9a" font-size="7" font-family="monospace" font-weight="bold">CJC</text>
+      <text x="169" y="184" text-anchor="middle" fill="#3dff9a" font-size="7" font-family="monospace" font-weight="bold">CJC</text>
+      <circle cx="140" cy="148" r="4" fill="none" stroke="#ffffff30" stroke-width="1.5"/>
+      <text x="140" y="165" text-anchor="middle" fill="#ffffff25" font-size="7" font-family="monospace">navel</text>
+      <ellipse cx="114" cy="265" rx="14" ry="20" fill="#ff4fa825" stroke="#ff4fa8" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <ellipse cx="166" cy="265" rx="14" ry="20" fill="#ff4fa825" stroke="#ff4fa8" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="114" y="269" text-anchor="middle" fill="#ff4fa8" font-size="7" font-family="monospace" font-weight="bold">KLOW</text>
+      <text x="166" y="269" text-anchor="middle" fill="#ff4fa8" font-size="7" font-family="monospace" font-weight="bold">KLOW</text>
+      <circle cx="140" cy="26" r="4" fill="#3dffd430" stroke="#3dffd4" stroke-width="1.5"/>
+      <circle cx="140" cy="26" r="9" fill="none" stroke="#3dffd430" stroke-width="1" stroke-dasharray="2,2"/>
+      <text x="212" y="22" fill="#a855ff" font-size="7" font-family="monospace" font-weight="bold">SEMAX</text>
+      <text x="212" y="33" fill="#3dffd4" font-size="7" font-family="monospace" font-weight="bold">SELANK</text>
+      <line x1="207" y1="24" x2="149" y2="27" stroke="#a855ff40" stroke-width="0.5"/>
+      <line x1="207" y1="34" x2="149" y2="29" stroke="#3dffd440" stroke-width="0.5"/>
+    </svg>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;"><div style="width:10px;height:10px;border-radius:2px;background:var(--mt2);flex-shrink:0;"></div>MT2 — upper outer abd.</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;"><div style="width:10px;height:10px;border-radius:2px;background:var(--reta);flex-shrink:0;"></div>Reta — mid-abd.</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;"><div style="width:10px;height:10px;border-radius:2px;background:var(--cjc);flex-shrink:0;"></div>CJC — lower abd.</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;"><div style="width:10px;height:10px;border-radius:2px;background:var(--klow);flex-shrink:0;"></div>KLOW — thighs/flank</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;"><div style="width:10px;height:10px;border-radius:2px;background:var(--semax);flex-shrink:0;"></div>Semax — intranasal</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;"><div style="width:10px;height:10px;border-radius:2px;background:var(--selank);flex-shrink:0;"></div>Selank — intranasal</div>
+    </div>
+  </div>
+  <div class="alert a-warn">⚠️ <strong>NEVER</strong> inject the same exact spot twice in a row. Lipodystrophy from repeated site injection is permanent. Odd date = RIGHT, Even = LEFT.</div>
+  <div class="sec-label">7-Day Rotation</div>
+  <div class="card"><div class="t-wrap"><table class="dt"><tr><th>Day</th><th>Reta</th><th>MT2 (eve)</th><th>CJC (bed)</th><th>KLOW (AM)</th></tr><tr><td>Mon</td><td>—</td><td>Up-out R</td><td>Low abd R</td><td>L thigh</td></tr><tr><td>Tue</td><td>—</td><td>Up-out L</td><td>Low abd L</td><td>R thigh</td></tr><tr><td>Wed</td><td>—</td><td>Up-out R</td><td>Low abd R</td><td>L flank</td></tr><tr><td>Thu</td><td>—</td><td>Up-out L</td><td>Low abd L</td><td>R flank</td></tr><tr><td>Fri</td><td>—</td><td>Up-out R</td><td>Low abd R</td><td>L thigh</td></tr><tr><td>Sat</td><td>—</td><td>Up-out L</td><td>Low abd L</td><td>R thigh</td></tr><tr><td>Sun ⭐</td><td>Mid abd R/L alt</td><td>Up-out R</td><td>Low abd R</td><td>Rest/flank</td></tr></table></div></div>
+  <div class="sec-label">SubQ Injection Technique</div>
+  <div class="card">
+    <div class="metrics" style="margin-bottom:14px;"><div class="metric"><div class="m-label">Gauge</div><div class="m-val">29–31g</div></div><div class="metric"><div class="m-label">Length</div><div class="m-val">4–8mm</div></div><div class="metric"><div class="m-label">Syringe</div><div class="m-val">0.5–1ml insulin</div></div><div class="metric"><div class="m-label">Angle</div><div class="m-val">90° pinch or 45°</div></div></div>
+    <div class="step-r"><div class="step-n">1</div><div class="step-c"><strong>Wash hands.</strong> Alcohol swab site. Let dry 30 sec.</div></div>
+    <div class="step-r"><div class="step-n">2</div><div class="step-c"><strong>Pinch 1–2 inches of skin</strong> to lift fat away from muscle.</div></div>
+    <div class="step-r"><div class="step-n">3</div><div class="step-c"><strong>Insert 90° (if pinching) or 45°.</strong> Quick, confident motion.</div></div>
+    <div class="step-r"><div class="step-n">4</div><div class="step-c"><strong>Inject slowly</strong> — 10 sec per 0.1ml. Release pinch before withdrawing.</div></div>
+    <div class="step-r"><div class="step-n">5</div><div class="step-c"><strong>Withdraw, do NOT massage.</strong> Light gauze pressure. Dispose immediately.</div></div>
+    <div class="alert a-bad">🚫 <strong>Never reuse needles.</strong> Dulled after one use — causes tissue tearing, pain, infection risk.</div>
+  </div>
+  <div class="sec-label">Storage</div>
+  <div class="card"><div class="t-wrap"><table class="dt"><tr><th>Status</th><th>Storage</th><th>Shelf life</th></tr><tr><td>Lyophilized (sealed)</td><td>Freezer −20°C or fridge</td><td>1–2 years</td></tr><tr><td>Reconstituted (BW)</td><td>Fridge 2–8°C</td><td>4 weeks</td></tr><tr><td>In use (out of fridge)</td><td>Room temp max 8h</td><td>Day of use only</td></tr></table></div></div>
+</div>
+
+<!-- LOG PAGE -->
+<div class="page" id="pg-log">
+  <div class="sec-label">This Week</div>
+  <div class="week-cal" id="week-cal"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    <div class="sec-label" style="padding:0;">Dose History</div>
+    <button onclick="clearAllLogs()" style="font-size:11px;color:#ff7070;background:none;border:none;cursor:pointer;font-family:'JetBrains Mono',monospace;">Clear all</button>
+  </div>
+  <div class="card" id="full-log"></div>
+  <div class="sec-label">Vial Inventory</div>
+  <div id="inv-section"></div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div class="page" id="pg-settings">
+  <div class="sec-label">Protocol Week</div>
+  <div class="card">
+    <div class="drow"><span class="dk">Current week</span><div class="stepper"><button class="step-arrow" onclick="adjWeek(-1)">−</button><span class="step-val" id="wk-disp">1</span><button class="step-arrow" onclick="adjWeek(1)">+</button></div></div>
+    <div class="drow"><span class="dk">Current phase</span><span class="dv" id="phase-disp">—</span></div>
+    <div class="drow" style="border:none;"><span class="dk">Active compounds</span><span class="dv" id="active-disp">—</span></div>
+  </div>
+  <div class="sec-label">Retatrutide Day</div>
+  <div class="card"><div class="in-group"><label class="in-label">Weekly injection day</label><select class="in-field" id="reta-day-sel" onchange="saveRetaDay()"><option value="0">Sunday (recommended)</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></div></div>
+  <div class="sec-label">Reminders</div>
+  <div class="card">
+    <div class="toggle-row"><span class="tg-label">Morning (7:00 AM)</span><div class="tg on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="toggle-row"><span class="tg-label">Evening (7:00 PM)</span><div class="tg on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="toggle-row"><span class="tg-label">Pre-bed (10:30 PM)</span><div class="tg" onclick="this.classList.toggle('on')"></div></div>
+    <div class="toggle-row" style="border:none;"><span class="tg-label">Weekly Reta injection</span><div class="tg on" onclick="this.classList.toggle('on')"></div></div>
+  </div>
+  <div class="sec-label">Manual Dose Log</div>
+  <div class="card">
+    <div class="in-group"><label class="in-label">Compound</label><select class="in-field" id="m-compound"><option value="retatrutide">Retatrutide</option><option value="mt2">Melanotan 2</option><option value="cjc">CJC-1295 + Ipamorelin</option><option value="klow">KLOW Stack</option><option value="semax">Semax</option><option value="selank">Selank</option></select></div>
+    <div class="in-group"><label class="in-label">Dose / amount</label><input class="in-field" type="text" id="m-dose" placeholder="e.g. 1mg, 250mcg, 2 sprays"></div>
+    <div class="in-group"><label class="in-label">Injection site</label><input class="in-field" type="text" id="m-site" placeholder="e.g. Lower abd L, R thigh, nasal"></div>
+    <div class="in-group"><label class="in-label">Time of day</label><select class="in-field" id="m-time"><option value="morning">Morning</option><option value="evening">Evening</option><option value="pre-bed">Pre-bed</option></select></div>
+    <div class="in-group"><label class="in-label">Notes (optional)</label><input class="in-field" type="text" id="m-notes" placeholder="Side effects, how you felt..."></div>
+    <button class="btn btn-p" id="manual-log-btn" onclick="manualLog()">Log Dose</button>
+  </div>
+  <div class="alert a-bad">⚠️ Research peptides only. This app does not constitute medical advice. Consult a qualified physician before beginning any peptide protocol.</div>
+</div>
+</main>
+<nav class="nav">
+  <button class="nav-btn active" onclick="goPage('today',this)"><div class="ni">💊</div><div class="nl">TODAY</div></button>
+  <button class="nav-btn" onclick="goPage('tracker',this)"><div class="ni">📅</div><div class="nl">TRACKER</div></button>
+  <button class="nav-btn" onclick="goPage('protocol',this)"><div class="ni">📋</div><div class="nl">PROTOCOL</div></button>
+  <button class="nav-btn" onclick="goPage('sites',this)"><div class="ni">💉</div><div class="nl">SITES</div></button>
+  <button class="nav-btn" onclick="goPage('log',this)"><div class="ni">📊</div><div class="nl">LOG</div></button>
+  <button class="nav-btn" id="nb-settings" onclick="goPage('settings',this)"><div class="ni">⚙️</div><div class="nl">SETTINGS</div></button>
+</nav>
+</div>
+<div class="overlay" id="modal" onclick="closeModal(event)">
+  <div class="sheet"><div class="sheet-handle"></div><div id="modal-body"></div></div>
+</div>
+<script>
+const PEPTIDES={retatrutide:{id:'retatrutide',name:'Retatrutide',short:'Reta',color:'#4d96ff',icon:'💉',route:'SubQ',time:'weekly',site:'Mid-abd (alt L/R weekly)',mgPerVial:20,vials:10},mt2:{id:'mt2',name:'Melanotan 2',short:'MT2',color:'#ff7c4d',icon:'☀️',route:'SubQ',time:'evening',site:'Upper-outer abd (alt sides)',mgPerVial:10,vials:10},cjc:{id:'cjc',name:'CJC-1295 + IPA',short:'CJC',color:'#3dff9a',icon:'💤',route:'SubQ',time:'prebed',site:'Lower abd (alt sides nightly)',mgPerVial:10,vials:10},klow:{id:'klow',name:'KLOW Stack',short:'KLOW',color:'#ff4fa8',icon:'🩹',route:'SubQ',time:'morning',site:'Outer thigh or flank (alt)',mgPerVial:80,vials:10},semax:{id:'semax',name:'Semax',short:'Semax',color:'#a855ff',icon:'🧠',route:'Intranasal',time:'morning',site:'Both nostrils (nasal spray)',mgPerVial:10,vials:10},selank:{id:'selank',name:'Selank',short:'Selank',color:'#3dffd4',icon:'🌊',route:'Intranasal',time:'morning',site:'Both nostrils (nasal spray)',mgPerVial:10,vials:10}};
+const PHASE_UNLOCK={1:['retatrutide'],2:['retatrutide'],3:['retatrutide','mt2'],4:['retatrutide','mt2'],5:['retatrutide','mt2','cjc'],6:['retatrutide','mt2','cjc'],7:['retatrutide','mt2','cjc','klow'],8:['retatrutide','mt2','cjc','klow'],9:['retatrutide','mt2','cjc','klow','semax','selank'],10:['retatrutide','mt2','cjc','klow','semax','selank']};
+const DOSE_GUIDE={retatrutide:{1:'0.5mg (0.05ml)',2:'0.5mg (0.05ml)',3:'1mg (0.1ml)',4:'1mg (0.1ml)',5:'2mg (0.2ml)',6:'2mg (0.2ml)',7:'3mg (0.3ml)',8:'3mg (0.3ml)',9:'4mg (0.4ml)',10:'4mg (0.4ml)',11:'6mg (0.6ml)',12:'6mg (0.6ml)'},mt2:{3:'0.25mg (0.05ml)',4:'0.5mg (0.1ml)',5:'0.75–1mg',6:'0.5mg maint.',7:'0.5mg maint.',8:'0.5mg maint.',9:'0.5mg maint.',10:'0.5mg maint.'},cjc:{5:'250+250mcg (0.1ml)',6:'250+250mcg (0.1ml)',7:'250+250mcg (0.1ml)',8:'250+250mcg (0.1ml)',9:'250+250mcg (0.1ml)',10:'250+250mcg (0.1ml)'},klow:{7:'0.1ml subQ',8:'0.1ml subQ',9:'0.1ml subQ',10:'0.1ml subQ'},semax:{9:'200–400mcg nasal',10:'400–600mcg nasal'},selank:{9:'250–500mcg nasal',10:'500–750mcg nasal'}};
+const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAY_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+// ═══════════════════════════════════════════════
+// STORAGE — simple localStorage, persists forever
+// Two keys: pos2_settings + pos2_logs
+// ═══════════════════════════════════════════════
+let S={protocolWeek:1,retaDay:0,streak:0,lastLogDate:null};
+let allLogs=[];   // master log array, newest first, unlimited
+let todayLog=[];  // runtime cache — rebuilt from allLogs on load
+
+function isoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dateFromISO(s){const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function todayKey(){return isoDate(new Date());}
+
+// Save settings (small object — always instant)
+function saveS(){
+  try{localStorage.setItem('pos2_settings',JSON.stringify(S));}catch(e){console.warn('settings save failed',e);}
+}
+
+// Save logs (separate key — never overwritten by saveS)
+function saveLogs(){
+  try{localStorage.setItem('pos2_logs',JSON.stringify(allLogs));}catch(e){console.warn('logs save failed',e);}
+}
+
+// Load everything — called once on startup
+function loadS(){
+  // Load settings
+  try{
+    const raw=localStorage.getItem('pos2_settings');
+    if(raw){const parsed=JSON.parse(raw);S={...S,...parsed};}
+  }catch(e){console.warn('settings load failed',e);}
+
+  // Load logs
+  try{
+    const raw=localStorage.getItem('pos2_logs');
+    if(raw){
+      const parsed=JSON.parse(raw);
+      allLogs=Array.isArray(parsed)?parsed:[];
+    }
+  }catch(e){allLogs=[];}
+
+  // Rebuild today cache using consistent date format
+  const tk=todayKey();
+  todayLog=allLogs.filter(l=>l.date===tk);
+}
+
+// Tracker day state (per-day checkbox state in tracker tab)
+function trkKey(d){return 'pos2_trk_'+isoDate(d);}
+function loadTrk(d){try{return JSON.parse(localStorage.getItem(trkKey(d))||'{}')}catch(e){return {};}}
+function saveTrk(d,st){try{localStorage.setItem(trkKey(d),JSON.stringify(st));}catch(e){}}
+
+function getActive(){return PHASE_UNLOCK[Math.min(S.protocolWeek,10)]||['retatrutide'];}
+function getDose(id){const g=DOSE_GUIDE[id];if(!g)return 'Per protocol';let d='';for(let w=1;w<=S.protocolWeek;w++)if(g[w])d=g[w];return d||'See protocol';}
+function isRetaDayToday(){return new Date().getDay()===parseInt(S.retaDay);}
+function wkNum(d){const j=new Date(d.getFullYear(),0,1);return Math.ceil(((d-j)/86400000+j.getDay()+1)/7);}
+function getSide(d){return d.getDate()%2!==0?'RIGHT':'LEFT';}
+function getKlowSide(d){return d.getDate()%2!==0?'RIGHT thigh':'LEFT thigh';}
+function getRetaSide(d){return wkNum(d)%2!==0?'RIGHT':'LEFT';}
+function isRetaDay(d){return d.getDay()===parseInt(S.retaDay);}
+function nextSunday(d){const nd=new Date(d);const diff=(7-nd.getDay())%7||7;nd.setDate(nd.getDate()+diff);return MON_SHORT[nd.getMonth()]+' '+nd.getDate();}
+
+function goPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('on');
+  if(btn)btn.classList.add('active');
+  document.getElementById('main-scroll').scrollTop=0;
+  if(id==='log'){buildWeekCal();buildFullLog();buildInv();}
+  if(id==='settings')buildSettings();
+  if(id==='tracker')initTracker();
+}
+
+
+function init(){
+  loadS();
+  const n=new Date();
+  document.getElementById('hdr-date').textContent=DAY_SHORT[n.getDay()]+' '+MON_SHORT[n.getMonth()]+' '+n.getDate();
+  document.getElementById('streak-el').textContent='🔥 '+(S.streak||0)+' days';
+  document.getElementById('today-pill').textContent='📅 '+DAY_NAMES[n.getDay()]+', '+MON_SHORT[n.getMonth()]+' '+n.getDate()+' · Week '+S.protocolWeek;
+  buildTodayPage();buildRecentLog();
+}
+
+function buildTodayPage(){
+  const active=getActive(),tk=todayKey();
+  const morning=[],evening=[],prebed=[],weekly=[];
+  active.forEach(id=>{
+    const p=PEPTIDES[id];
+    const done=todayLog.some(l=>l.compound===id&&l.date===tk);
+    if(id==='retatrutide'){if(isRetaDayToday())weekly.push({...p,done});}
+    else if(p.time==='morning')morning.push({...p,done});
+    else if(p.time==='evening')evening.push({...p,done});
+    else if(p.time==='prebed')prebed.push({...p,done});
+  });
+  renderBlock('b-morning',morning);renderBlock('b-evening',evening);renderBlock('b-prebed',prebed);renderBlock('b-weekly',weekly);
+  document.getElementById('b-weekly-hdr').style.display=weekly.length?'flex':'none';
+  updateProgress();
+}
+
+function renderBlock(elId,items){
+  const el=document.getElementById(elId);if(!el)return;
+  if(!items.length){el.innerHTML='<div style="padding:6px 0;font-size:11px;color:var(--text3);font-family:JetBrains Mono,monospace;">—</div>';return;}
+  el.innerHTML=items.map(p=>{
+    const dose=getDose(p.id);
+    const doneBg=p.done?'background:var(--bg2);border-color:'+p.color+'30;':'';
+    const chkStyle=p.done?'background:'+p.color+';border-color:'+p.color+';color:var(--bg);':'border-color:'+p.color+';color:'+p.color+';';
+    return '<div class="c-item'+(p.done?' done':'')+'" style="'+doneBg+'" onclick="openModal(\''+p.id+'\')">'+
+      '<div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:'+p.color+';border-radius:3px 0 0 3px;"></div>'+
+      '<div class="c-icon" style="background:'+p.color+'15;">'+p.icon+'</div>'+
+      '<div class="c-info"><div class="c-name">'+p.name+'</div><div class="c-meta">'+p.route+' · '+p.site+'</div></div>'+
+      '<div class="c-right">'+
+      '<div class="c-dose" style="color:'+p.color+';border-color:'+p.color+'40;background:'+p.color+'10;">'+dose+'</div>'+
+      '<button class="c-check" style="'+chkStyle+'" onclick="event.stopPropagation();toggleDose(\''+p.id+'\')"><span>'+(p.done?'✓':'')+'</span></button>'+
+      '</div></div>';
+  }).join('');
+}
+
+function toggleDose(id){
+  const tk=todayKey(),idx=todayLog.findIndex(l=>l.compound===id&&l.date===tk);
+  if(idx>=0){
+    todayLog.splice(idx,1);
+    allLogs=allLogs.filter(l=>!(l.compound===id&&l.date===tk));
+  } else {
+    const n=new Date(),p=PEPTIDES[id];
+    const e={compound:id,name:p.name,date:tk,time:n.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),dose:getDose(id),site:p.site,color:p.color,icon:p.icon,ts:Date.now()};
+    todayLog.push(e);allLogs.unshift(e);updateStreak();
+  }
+  saveLogs();saveS();buildTodayPage();buildRecentLog();
+}
+
+function updateStreak(){
+  const tk=todayKey();
+  if(S.lastLogDate!==tk){
+    const y=new Date();y.setDate(y.getDate()-1);
+    const yk=isoDate(y);
+    S.streak=S.lastLogDate===yk?(S.streak||0)+1:1;
+    S.lastLogDate=tk;
+  }
+  document.getElementById('streak-el').textContent='🔥 '+S.streak+' days';
+}
+
+function updateProgress(){
+  const active=getActive(),tk=todayKey();
+  let exp=active.filter(id=>id!=='retatrutide').length+(isRetaDayToday()?1:0);
+  const done=Math.min(todayLog.filter(l=>l.date===tk).length,exp);
+  const pct=exp>0?Math.round(done/exp*100):0;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-ct').textContent=done+' / '+exp;
+  document.getElementById('st-done').textContent=done;
+  document.getElementById('st-left').textContent=Math.max(0,exp-done);
+  document.getElementById('st-wk').textContent=S.protocolWeek;
+}
+
+function openModal(id){
+  const p=PEPTIDES[id],dose=getDose(id),tk=todayKey();
+  const done=todayLog.some(l=>l.compound===id&&l.date===tk);
+  document.getElementById('modal-body').innerHTML=
+    '<div style="display:flex;gap:12px;align-items:center;margin-bottom:4px;"><div style="width:50px;height:50px;border-radius:12px;background:'+p.color+'18;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">'+p.icon+'</div><div><div class="sheet-title" style="color:'+p.color+'">'+p.name+'</div><div class="sheet-sub">'+p.short+' · '+p.route+'</div></div></div>'+
+    '<div class="metrics" style="margin-bottom:16px;"><div class="metric"><div class="m-label">Wk '+S.protocolWeek+' dose</div><div class="m-val" style="font-size:11px">'+dose+'</div></div><div class="metric"><div class="m-label">Site today</div><div class="m-val" style="font-size:11px">'+p.site+'</div></div></div>'+
+    '<div style="background:'+(done?p.color+'18':'var(--bg2)')+';border:1px solid '+(done?p.color+'40':'var(--border)')+';border-radius:12px;padding:14px;text-align:center;margin-bottom:16px;"><div style="font-size:28px;margin-bottom:4px;">'+(done?'✅':'⏳')+'</div><div style="font-size:13px;color:'+(done?p.color:'var(--text3)')+';">'+(done?'Logged today':'Not yet logged')+'</div></div>'+
+    '<button class="btn '+(done?'btn-g':'btn-p')+'" onclick="toggleDose(\''+id+'\');closeModal();">'+(done?'↩ Undo log':'✓ Mark as done')+'</button>'+
+    '<button class="btn btn-g" onclick="closeModal()">Cancel</button>';
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(e){if(!e||e.target===document.getElementById('modal'))document.getElementById('modal').classList.remove('open');}
+
+function buildRecentLog(){
+  const tk=todayKey(),entries=allLogs.filter(l=>l.date===tk).slice(0,8);
+  const el=document.getElementById('recent-log');
+  if(!entries.length){el.innerHTML='<div class="empty"><div class="empty-icon">💊</div><div class="empty-txt">No doses logged yet today</div></div>';return;}
+  el.innerHTML=entries.map((e,i)=>'<div class="log-e"><div class="log-dot-col"><div class="log-dot" style="background:'+e.color+'"></div>'+(i<entries.length-1?'<div class="log-line"></div>':'')+'</div><div class="log-body"><div class="log-name">'+e.icon+' '+e.name+'</div><div class="log-det">'+e.dose+' · '+e.site+'<br>'+e.time+'</div></div></div>').join('');
+}
+
+function buildFullLog(){
+  const el=document.getElementById('full-log');if(!el)return;
+  if(!allLogs.length){el.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div class="empty-txt">No doses logged yet</div></div>';return;}
+  el.innerHTML=allLogs.map((e,i)=>'<div class="log-e"><div class="log-dot-col"><div class="log-dot" style="background:'+e.color+'"></div>'+(i<allLogs.length-1?'<div class="log-line"></div>':'')+'</div><div class="log-body"><div class="log-name">'+e.icon+' '+e.name+'</div><div class="log-det">'+e.dose+' · '+e.site+'<br><span style="color:var(--text3)">'+e.date+' · '+e.time+'</span></div></div></div>').join('');
+}
+
+function clearAllLogs(){if(confirm('Clear all dose history? Cannot be undone.')){allLogs=[];todayLog=[];S.streak=0;S.lastLogDate=null;saveLogs();saveS();buildFullLog();buildTodayPage();buildRecentLog();document.getElementById('streak-el').textContent='🔥 0 days';}}
+
+function buildWeekCal(){
+  const el=document.getElementById('week-cal');if(!el)return;
+  const now=new Date(),dow=now.getDay();
+  el.innerHTML=['SUN','MON','TUE','WED','THU','FRI','SAT'].map((label,i)=>{
+    const d=new Date(now);d.setDate(now.getDate()-dow+i);
+    const k=isoDate(d),isToday=i===dow,hasLog=allLogs.some(l=>l.date===k);
+    return '<div class="wday"><div class="wday-lbl">'+label+'</div><div class="wday-num'+(isToday?' today':'')+(hasLog?' has-log':'')+'">'+d.getDate()+'</div></div>';
+  }).join('');
+}
+
+function buildInv(){
+  const el=document.getElementById('inv-section');if(!el)return;
+  el.innerHTML=Object.values(PEPTIDES).map(p=>{
+    const used=allLogs.filter(l=>l.compound===p.id).length;
+    const pct=Math.max(0,Math.min(100,100-Math.round(used/p.vials*10)));
+    return '<div class="inv-item"><div class="inv-hdr"><span class="inv-name">'+p.icon+' '+p.name+'</span><span class="inv-pct" style="color:'+p.color+'">'+pct+'%</span></div><div class="inv-track"><div class="inv-fill" style="width:'+pct+'%;background:'+p.color+';"></div></div><div class="inv-foot"><span>'+p.vials+' vials · '+p.mgPerVial+'mg each</span><span>'+(p.mgPerVial*p.vials)+'mg total</span></div></div>';
+  }).join('');
+}
+
+function buildSettings(){
+  document.getElementById('wk-disp').textContent=S.protocolWeek;
+  const phases={1:'Phase 1 — Reta only',3:'Phase 2 — +MT2',5:'Phase 3 — +CJC',7:'Phase 4 — +KLOW',9:'Phase 5 — Full stack'};
+  let ph='Phase 1';for(const[w,n]of Object.entries(phases))if(S.protocolWeek>=+w)ph=n;
+  document.getElementById('phase-disp').textContent=ph;
+  document.getElementById('active-disp').textContent=getActive().map(id=>PEPTIDES[id].short).join(', ');
+  const sel=document.getElementById('reta-day-sel');if(sel)sel.value=S.retaDay;
+}
+
+function adjWeek(d){S.protocolWeek=Math.max(1,Math.min(12,(S.protocolWeek||1)+d));saveS();buildSettings();buildTodayPage();document.getElementById('today-pill').textContent='📅 '+DAY_NAMES[new Date().getDay()]+', '+MON_SHORT[new Date().getMonth()]+' '+new Date().getDate()+' · Week '+S.protocolWeek;}
+function saveRetaDay(){S.retaDay=parseInt(document.getElementById('reta-day-sel').value);saveS();buildTodayPage();}
+
+function manualLog(){
+  const id=document.getElementById('m-compound').value;
+  const dose=document.getElementById('m-dose').value||getDose(id);
+  const site=document.getElementById('m-site').value||PEPTIDES[id].site;
+  const notes=document.getElementById('m-notes').value;
+  const p=PEPTIDES[id],n=new Date(),tk=todayKey();
+  const e={compound:id,name:p.name,date:tk,time:n.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),dose,site,notes,color:p.color,icon:p.icon,ts:Date.now()};
+  todayLog.push(e);allLogs.unshift(e);updateStreak();saveLogs();saveS();
+  buildTodayPage();buildRecentLog();
+  document.getElementById('m-dose').value='';document.getElementById('m-site').value='';document.getElementById('m-notes').value='';
+  const btn=document.getElementById('manual-log-btn');
+  btn.textContent='✓ Logged!';btn.style.background='var(--cjc)';btn.style.color='var(--bg)';
+  setTimeout(()=>{btn.textContent='Log Dose';btn.style.background='';btn.style.color='';},1600);
+}
+
+function switchRef(btn){
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.ref-p').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');document.getElementById(btn.dataset.ref).classList.add('on');
+}
+
+// TRACKER ENGINE
+let trkDate=null,trkInited=false;
+function initTracker(){if(!trkInited)trkInited=true;const t=new Date();t.setHours(0,0,0,0);renderTracker(t);}
+
+function renderTracker(d){
+  trkDate=d;
+  const dow=d.getDay(),dateN=d.getDate(),wk=wkNum(d),side=getSide(d),klowSide=getKlowSide(d),retaSide=getRetaSide(d),reta=isRetaDay(d),isOdd=dateN%2!==0;
+  const todayISO=isoDate(new Date()),isToday=isoDate(d)===todayISO;
+  document.getElementById('trk-date-disp').textContent=DAY_NAMES[dow]+', '+MON_SHORT[d.getMonth()]+' '+dateN+', '+d.getFullYear()+(isToday?' · TODAY':'');
+  document.getElementById('trk-date-sub').textContent='Date '+dateN+' = '+(isOdd?'ODD → RIGHT':'EVEN → LEFT')+' · Week '+wk;
+  document.getElementById('trk-picker').value=isoDate(d);
+
+  const strip=document.getElementById('trk-daystrip');strip.innerHTML='';
+  const realToday=new Date();realToday.setHours(0,0,0,0);
+  for(let i=-3;i<=3;i++){
+    const nd=new Date(realToday);nd.setDate(realToday.getDate()+i);
+    const btn=document.createElement('button');
+    btn.className='trk-daybtn'+(isoDate(nd)===isoDate(d)?' active-d':'')+(i===0?' today-d':'');
+    btn.innerHTML='<div class="dn">'+DAY_SHORT[nd.getDay()]+'</div><div class="dd">'+nd.getDate()+'</div>';
+    btn.onclick=(nd2=>()=>renderTracker(nd2))(new Date(nd));
+    strip.appendChild(btn);
+  }
+
+  const banner=document.getElementById('trk-banner');
+  if(reta){
+    banner.style.cssText='background:#1a3a1a;border:1px solid #3dff9a30;color:var(--cjc);';
+    banner.innerHTML='<span class="trk-pill" style="background:var(--cjc);color:var(--bg);">SUNDAY</span> Retatrutide day — mid-abdomen <strong>'+retaSide+'</strong> side (week '+wk+').';
+  } else {
+    banner.style.cssText='background:var(--bg2);border:1px solid var(--border);color:var(--text3);';
+    banner.innerHTML='<span class="trk-pill" style="background:var(--s3);color:var(--text3);">WEEKLY</span> Retatrutide <strong>not due today</strong> — next dose '+nextSunday(d)+'.';
+  }
+  document.getElementById('trk-rotate').innerHTML='<strong>Today\'s sites:</strong> MT2 → upper-outer abd. <strong>'+side+'</strong> &nbsp;·&nbsp; CJC → lower abd. <strong>'+side+'</strong> &nbsp;·&nbsp; KLOW → <strong>'+klowSide+'</strong>'+(reta?' &nbsp;·&nbsp; <strong style="color:var(--cjc)">Reta → mid-abd. '+retaSide+'</strong>':'');
+
+  updateTrkSVG(isOdd,wk,reta);
+  renderTrkCards(d,side,klowSide,retaSide,reta);
+  updateTrkProgress(d,reta);
+}
+
+function updateTrkSVG(isOdd,wk,reta){
+  ['z-mt2-r','z-mt2-l','z-reta-r','z-reta-l','z-cp10-r','z-cp10-l'].forEach(id=>{const el=document.getElementById(id);if(el){el.setAttribute('stroke-width','1.5');el.style.filter='';}});
+  ['d-mt2','d-cp10','d-reta','d-klow-l','d-klow-r'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.opacity='0';});
+  const la=document.getElementById('lbl-abd');if(la)la.style.opacity='0';
+  const lk=document.getElementById('lbl-klow');if(lk)lk.style.opacity='0';
+
+  const mt2El=document.getElementById(isOdd?'z-mt2-r':'z-mt2-l');if(mt2El){mt2El.setAttribute('stroke-width','3');mt2El.style.filter='drop-shadow(0 0 5px #ff7c4d)';}
+  const dmt2=document.getElementById('d-mt2');if(dmt2){dmt2.setAttribute('cx',isOdd?'68':'102');dmt2.style.opacity='1';}
+  if(la){la.setAttribute('fill','#ff7c4d');la.style.opacity='1';}
+  const cp10El=document.getElementById(isOdd?'z-cp10-r':'z-cp10-l');if(cp10El){cp10El.setAttribute('stroke-width','3');cp10El.style.filter='drop-shadow(0 0 5px #3dff9a)';}
+  const dcp10=document.getElementById('d-cp10');if(dcp10){dcp10.setAttribute('cx',isOdd?'70':'100');dcp10.style.opacity='1';}
+  const dkl=document.getElementById(isOdd?'d-klow-r':'d-klow-l');if(dkl)dkl.style.opacity='1';
+  if(lk)lk.style.opacity='1';
+  if(reta){
+    const oddWk=wk%2!==0;const retaEl=document.getElementById(oddWk?'z-reta-r':'z-reta-l');if(retaEl){retaEl.setAttribute('stroke-width','3');retaEl.style.filter='drop-shadow(0 0 5px #4d96ff)';}
+    const dreta=document.getElementById('d-reta');if(dreta){dreta.setAttribute('cx',oddWk?'69':'101');dreta.style.opacity='1';}
+  }
+}
+
+function renderTrkCards(d,side,klowSide,retaSide,reta){
+  const root=document.getElementById('trk-cards-root'),st=loadTrk(d);
+  root.innerHTML='';
+  root.innerHTML+='<div class="sec-label" style="padding-top:4px">🌅 Morning</div><div class="trk-grid" id="tg-morning"></div>';
+  root.innerHTML+='<div class="sec-label">🌆 Evening</div><div class="trk-grid" id="tg-evening"></div>';
+  root.innerHTML+='<div class="sec-label">🌙 Pre-Bed</div><div class="trk-grid" id="tg-prebed"></div>';
+  addTrkCard('tg-morning','klow','KLOW Stack','#ff4fa8',klowSide,'SubQ outer thigh. Pinch, 90°, inject slowly. Alt thighs daily.','Morning',st);
+  addNasalCard('tg-morning','🧠 Semax','Both nostrils','Head forward, outer nasal wall, gentle sniff. Morning only.','Morning');
+  addNasalCard('tg-morning','🌊 Selank','Both nostrils','Wait 2–3 min after Semax. Same technique. Can repeat afternoon.','Morning + PM');
+  addTrkCard('tg-evening','mt2','Melanotan 2','#ff7c4d','Upper-outer abd. '+side,'Pinch skin firmly away from navel.','Evening',st);
+  if(reta){addTrkCard('tg-evening','reta','Retatrutide','#4d96ff','Mid-abd. '+retaSide+' — TODAY','Room temp first. No massage after. Mild GI expected.','Weekly · Sunday',st);}
+  else{addSkipCard('tg-evening','Retatrutide','Not due — weekly only','Next: '+nextSunday(d));}
+  addTrkCard('tg-prebed','cp10','CJC-1295 / IPA','#3dff9a','Lower abd. '+side,'FASTED 2h before. No food 30–45 min after. Amplifies GH pulse.','30–45 min before sleep',st);
+}
+
+function addTrkCard(gridId,id,name,color,badge,detail,timetag,st){
+  const grid=document.getElementById(gridId);if(!grid)return;
+  const done=!!st[id];const div=document.createElement('div');
+  div.id='tc-'+id;div.className='trk-card'+(done?' done':'');
+  div.setAttribute('onclick',"toggleTrkCard('"+id+"')");
+  div.innerHTML='<div class="trk-ctop"><span class="trk-cname">'+name+'</span><div class="trk-chk" id="tchk-'+id+'">'+(done?'✓':'')+'</div></div>'+
+    '<div class="trk-badge" style="color:'+color+';border-color:'+color+'40;background:'+color+'12;">'+badge+'</div>'+
+    '<div class="trk-det">'+detail+'</div><span class="trk-timetag">'+timetag+'</span>';
+  grid.appendChild(div);
+}
+
+function addNasalCard(gridId,name,badge,detail,timetag){
+  const grid=document.getElementById(gridId);if(!grid)return;
+  const div=document.createElement('div');div.className='trk-card nasal';
+  div.innerHTML='<div class="trk-ctop"><span class="trk-cname" style="color:var(--selank)">'+name+'</span><span style="font-size:18px">👃</span></div>'+
+    '<div class="trk-badge" style="color:var(--selank);border-color:#3dffd440;background:#3dffd412;">'+badge+'</div>'+
+    '<div class="trk-det">'+detail+'</div><span class="trk-timetag">'+timetag+'</span>';
+  grid.appendChild(div);
+}
+
+function addSkipCard(gridId,name,badge,detail){
+  const grid=document.getElementById(gridId);if(!grid)return;
+  const div=document.createElement('div');div.className='trk-card skip';
+  div.innerHTML='<div class="trk-ctop"><span class="trk-cname">'+name+'</span></div>'+
+    '<div class="trk-badge" style="color:var(--text3);border-color:var(--border);">'+badge+'</div>'+
+    '<div class="trk-det" style="font-style:italic;">'+detail+'</div>';
+  grid.appendChild(div);
+}
+
+function toggleTrkCard(id){
+  const st=loadTrk(trkDate);st[id]=!st[id];saveTrk(trkDate,st);
+  const card=document.getElementById('tc-'+id),chk=document.getElementById('tchk-'+id);
+  if(!card)return;
+  if(st[id]){card.classList.add('done');if(chk)chk.textContent='✓';}
+  else{card.classList.remove('done');if(chk)chk.textContent='';}
+  updateTrkProgress(trkDate,isRetaDay(trkDate));
+}
+
+function updateTrkProgress(d,reta){
+  const ids=['klow','mt2','cp10'].concat(reta?['reta']:[]);
+  const st=loadTrk(d),done=ids.filter(id=>st[id]).length,total=ids.length,pct=total?Math.round(done/total*100):0;
+  const fill=document.getElementById('trk-prog-fill');if(fill)fill.style.width=pct+'%';
+  const ct=document.getElementById('trk-prog-ct');if(ct)ct.textContent=done+'/'+total;
+}
+
+function resetTrkDay(){saveTrk(trkDate,{});renderTracker(trkDate);}
+function onTrkDatePick(v){if(v)renderTracker(dateFromISO(v));}
+function jumpTrkToday(){const t=new Date();t.setHours(0,0,0,0);renderTracker(t);}
+
+init();
+</script>
+</body>
+</html>
